@@ -1,0 +1,393 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=EB+Garamond:ital,wght@0,400;1,400&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  #invitation-root {
+    min-height: 600px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #F4F1E8;
+    font-family: 'Cormorant Garamond', serif;
+    padding: 40px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #invitation-root::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle at 20% 80%, rgba(180,160,120,0.12) 0%, transparent 50%),
+                      radial-gradient(circle at 80% 20%, rgba(180,160,120,0.10) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  .scene {
+    position: relative;
+    width: 320px;
+    height: 220px;
+    perspective: 1000px;
+  }
+
+  .envelope {
+    position: relative;
+    width: 320px;
+    height: 220px;
+    cursor: pointer;
+  }
+
+  .env-body {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 320px;
+    height: 200px;
+    background: #EDE8D8;
+    border-radius: 4px 4px 8px 8px;
+    border: 1px solid #C8BFA0;
+    overflow: hidden;
+  }
+
+  .env-body::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 0 0 110px 160px;
+    border-color: transparent transparent #D8D0BE transparent;
+  }
+
+  .env-body::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 110px 0 0 160px;
+    border-color: transparent transparent transparent #D8D0BE;
+  }
+
+  .env-left {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 200px 0 0 160px;
+    border-color: transparent transparent transparent #E2DBCA;
+    z-index: 1;
+  }
+
+  .env-right {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 0 0 200px 160px;
+    border-color: transparent transparent #E2DBCA transparent;
+    z-index: 1;
+  }
+
+  .seal {
+    position: absolute;
+    bottom: 70px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 44px;
+    height: 44px;
+    z-index: 10;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+
+  .seal-svg {
+    width: 44px;
+    height: 44px;
+  }
+
+  .env-flap {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 320px;
+    height: 120px;
+    transform-origin: top center;
+    transform-style: preserve-3d;
+    z-index: 5;
+    transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .env-flap-inner {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 0 160px 120px 160px;
+    border-color: transparent transparent #E8E2D0 transparent;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.08));
+  }
+
+  .env-flap-back {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 0 160px 120px 160px;
+    border-color: transparent transparent #D4CBAF transparent;
+    backface-visibility: hidden;
+    transform: rotateX(180deg);
+  }
+
+  .envelope.open .env-flap {
+    transform: rotateX(180deg);
+  }
+
+  .envelope.open .seal {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.5);
+  }
+
+  .card-wrapper {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 280px;
+    z-index: 3;
+    transition: transform 1s cubic-bezier(0.4, 0, 0.2, 1) 0.6s, opacity 0.8s ease 0.6s;
+    opacity: 0;
+  }
+
+  .envelope.open .card-wrapper {
+    transform: translateX(-50%) translateY(-260px);
+    opacity: 1;
+  }
+
+  .card {
+    width: 280px;
+    background: #FDFAF3;
+    border: 1px solid #C8BFA0;
+    border-radius: 4px;
+    padding: 32px 28px;
+    text-align: center;
+    box-shadow: 0 8px 32px rgba(100,85,60,0.15), 0 2px 8px rgba(100,85,60,0.08);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border: 0.5px solid #C8BFA0;
+    border-radius: 2px;
+    pointer-events: none;
+  }
+
+  .card-bismillah {
+    font-family: 'EB Garamond', serif;
+    font-size: 17px;
+    color: #8B7355;
+    letter-spacing: 0.03em;
+    margin-bottom: 16px;
+    opacity: 0;
+    transition: opacity 0.6s ease 1.4s;
+  }
+
+  .card-ornament {
+    color: #B8A882;
+    font-size: 20px;
+    letter-spacing: 8px;
+    margin-bottom: 14px;
+    opacity: 0;
+    transition: opacity 0.6s ease 1.5s;
+  }
+
+  .card-subtitle {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #A09070;
+    margin-bottom: 8px;
+    opacity: 0;
+    transition: opacity 0.6s ease 1.55s;
+  }
+
+  .card-names {
+    font-size: 36px;
+    font-weight: 300;
+    font-style: italic;
+    color: #5C4A2A;
+    line-height: 1.1;
+    margin-bottom: 6px;
+    opacity: 0;
+    transition: opacity 0.7s ease 1.6s;
+  }
+
+  .card-amp {
+    font-size: 22px;
+    color: #B8A882;
+    display: block;
+    margin: 2px 0;
+  }
+
+  .card-divider {
+    width: 80px;
+    height: 0.5px;
+    background: #C8BFA0;
+    margin: 14px auto;
+    opacity: 0;
+    transition: opacity 0.6s ease 1.7s;
+  }
+
+  .card-joining {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #A09070;
+    margin-bottom: 12px;
+    opacity: 0;
+    transition: opacity 0.6s ease 1.75s;
+  }
+
+  .card-date {
+    font-size: 15px;
+    color: #5C4A2A;
+    letter-spacing: 0.05em;
+    margin-bottom: 4px;
+    opacity: 0;
+    transition: opacity 0.6s ease 1.8s;
+  }
+
+  .card-time {
+    font-size: 13px;
+    color: #8B7355;
+    margin-bottom: 12px;
+    opacity: 0;
+    transition: opacity 0.6s ease 1.85s;
+  }
+
+  .card-venue {
+    font-size: 12px;
+    color: #8B7355;
+    font-style: italic;
+    line-height: 1.5;
+    opacity: 0;
+    transition: opacity 0.6s ease 1.9s;
+  }
+
+  .card-bottom-ornament {
+    color: #B8A882;
+    font-size: 16px;
+    letter-spacing: 6px;
+    margin-top: 14px;
+    opacity: 0;
+    transition: opacity 0.6s ease 1.95s;
+  }
+
+  .envelope.open .card-bismillah,
+  .envelope.open .card-ornament,
+  .envelope.open .card-subtitle,
+  .envelope.open .card-names,
+  .envelope.open .card-divider,
+  .envelope.open .card-joining,
+  .envelope.open .card-date,
+  .envelope.open .card-time,
+  .envelope.open .card-venue,
+  .envelope.open .card-bottom-ornament {
+    opacity: 1;
+  }
+
+  .click-hint {
+    margin-top: 20px;
+    text-align: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    font-style: italic;
+    color: #A09070;
+    letter-spacing: 0.05em;
+    animation: pulse 2s ease-in-out infinite;
+    transition: opacity 0.5s ease;
+  }
+
+  .click-hint.hidden { opacity: 0; pointer-events: none; }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+  }
+</style>
+
+<h2 class="sr-only">Khaled and Alaa wedding invitation — click the envelope to open it</h2>
+
+<div id="invitation-root">
+  <div>
+    <div class="scene">
+      <div class="envelope" id="envelope" onclick="openEnvelope()">
+        <div class="env-body">
+          <div class="env-left"></div>
+          <div class="env-right"></div>
+        </div>
+        <div class="card-wrapper">
+          <div class="card">
+            <div class="card-bismillah">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>
+            <div class="card-ornament">— ✦ —</div>
+            <div class="card-subtitle">Together with their families</div>
+            <div class="card-names">
+              Khaled
+              <span class="card-amp">&amp;</span>
+              Alaa
+            </div>
+            <div class="card-divider"></div>
+            <div class="card-joining">joyfully invite you to celebrate</div>
+            <div class="card-joining" style="transition-delay: 1.78s;">their marriage</div>
+            <div class="card-date">Saturday, the Seventh of March</div>
+            <div class="card-date" style="transition-delay:1.82s;">Two Thousand and Twenty-Six</div>
+            <div class="card-time">at Half Past Six in the Evening</div>
+            <div class="card-venue">
+              Grand Ballroom<br>
+              Nile Ritz-Carlton, Cairo
+            </div>
+            <div class="card-bottom-ornament">— ✦ —</div>
+          </div>
+        </div>
+        <div class="env-flap">
+          <div class="env-flap-inner"></div>
+        </div>
+        <div class="seal">
+          <svg class="seal-svg" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="22" cy="22" r="20" fill="#C8A96E" stroke="#A88848" stroke-width="0.5"/>
+            <circle cx="22" cy="22" r="16" fill="none" stroke="#A88848" stroke-width="0.5" stroke-dasharray="2 2"/>
+            <text x="22" y="27" text-anchor="middle" font-family="EB Garamond, serif" font-size="14" fill="#FDF8EC">K&amp;A</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+    <div class="click-hint" id="hint">Kindly open this envelope</div>
+  </div>
+</div>
+
+<script>
+  function openEnvelope() {
+    const env = document.getElementById('envelope');
+    const hint = document.getElementById('hint');
+    if (!env.classList.contains('open')) {
+      env.classList.add('open');
+      hint.classList.add('hidden');
+    }
+  }
+</script>
